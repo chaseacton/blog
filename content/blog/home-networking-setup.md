@@ -55,9 +55,9 @@ Below that is the **UniFi Aggregation Switch**. SFP+ uplinks and fiber keep the 
 
 ### Raspberry Pis: Pi-hole and Home Assistant
 
-A shelf holds **Raspberry Pis** running **Pi-hole** for DNS filtering and **Home Assistant** for automation. Keeping those on small, dedicated boards makes them easy to rebuild, and keeps them off the Mac Mini that is busy with media.
+A shelf holds **Raspberry Pis** running **Pi-hole** for DNS filtering and **Home Assistant** for automation. Keeping those on small, dedicated boards makes them easy to rebuild, and keeps them off the Mac Mini that is busy with media. Both use a PoE HAT, so each one only needs a single Ethernet cable from the USW-24 PoE. No separate wall wart in the rack for either.
 
-Home Assistant's actual automations, Protect integrations, and Hue lighting live in [the Home Assistant write-up](/blog/home-assistant-automations/). Here they're just two Pis in the rack that need power, Ethernet, and not much else.
+Home Assistant's actual automations, Protect integrations, and Hue lighting live in [the Home Assistant write-up](/blog/home-assistant-automations/). Here they're just two Pis that need a PoE drop and not much else.
 
 ### UniFi Network Video Recorder
 
