@@ -112,7 +112,7 @@ The overnight unlock alert from the first post still fires in the late window. S
 
 Two outdoor sensors pull more weight than they look like they should.
 
-When the front gate opens, the family group gets a push. After dark it also turns on the string lights for 15 minutes, same idea as person detection in the first post.
+When the front gate opens, the family gets a push notification. After dark it also turns on the string lights for 15 minutes, same idea as person detection in the first post.
 
 Mailbox vibration usually means mail showed up (or a raccoon got curious). It gets the same night-lights treatment. There's also an offline alert if the sensor stays `unavailable` for five minutes, which is handy when the battery dies or the sensor ends up somewhere it shouldn't.
 
@@ -197,7 +197,7 @@ I still auto-arm later at night. Earlier in the evening I'd rather get asked, be
 
 ## Alarm Triggered: Lights On Everywhere
 
-If SimpliSafe goes to `triggered`, every light jumps to 100%, a couple of entry and kitchen relays flip on, and the family notify group gets a push. I mentioned a similar idea next to person detection in the first post. This is the dedicated version.
+If SimpliSafe goes to `triggered`, every light jumps to 100%, a couple of entry and kitchen relays flip on, and the family gets a push notification. I mentioned a similar idea next to person detection in the first post. This is the dedicated version.
 
 ```yaml
 alias: Alarm all lights (illustrative)
@@ -228,7 +228,7 @@ I want the house bright if something is actually wrong. Better for the cameras, 
 
 ## Furnace Off When Someone Leaves
 
-Presence tracking is still imperfect, but "person went from `home` to `not_home`" is good enough here. When either of us leaves, if the Ecobee isn't already off, Home Assistant turns HVAC off and tells the family group who triggered it.
+Presence tracking is still imperfect, but "person went from `home` to `not_home`" is good enough here. When either of us leaves, if the Ecobee isn't already off, Home Assistant turns HVAC off and sends the family a push notification saying who triggered it.
 
 ```yaml
 alias: Furnace off on leave (illustrative)
@@ -270,7 +270,7 @@ A REST/template sensor watches [adsb.lol](https://adsb.lol) for aircraft squawki
 1. Filters to aircraft with positions roughly over the US and Canada
 2. Skips hexes it has already notified on (stored in an `input_text`)
 3. Waits 45 seconds and force-refreshes the sensor so a one-tick blip doesn't wake the phone
-4. If they're still there, sends a family notification with flight, type, alt, speed, vertical rate, and links to [ADS-B Exchange](https://globe.adsbexchange.com)
+4. If they're still there, sends the family a push notification with flight, type, alt, speed, vertical rate, and links to [ADS-B Exchange](https://globe.adsbexchange.com)
 
 ```yaml
 alias: Squawk 7700 alert (pattern)
@@ -301,9 +301,9 @@ It's a weird hobby automation. I'm still weirdly proud of it.
 
 Not everything in the config is safety or comfort. A few exist because it's more fun when the phone pings for the right nonsense.
 
-**Zach Bryan store restocks.** Binary sensors watch a couple of merch URLs. When one flips from out of stock to in stock, a time-sensitive family notify fires with a Safari action. Those drops disappear fast if you're still refreshing the page by hand.
+**Zach Bryan store restocks.** Binary sensors watch a couple of merch URLs. When one flips from out of stock to in stock, the family gets a time-sensitive push notification with a Safari action. Those drops disappear fast if you're still refreshing the page by hand.
 
-**Ryan Hall Y'all goes live.** When the YouTube live sensor flips on, the family group gets a push with a link to the stream. Weather YouTube as a normal notification channel.
+**Ryan Hall Y'all goes live.** When the YouTube live sensor flips on, the family gets a push notification with a link to the stream. Weather YouTube as a normal notification channel.
 
 **Leo used the litter box.** When the visit counter goes up, we get a notify with today's visit number and current weight. Mostly for the bit. Occasionally useful if the pattern changes.
 
