@@ -2,7 +2,7 @@
 authors = ["Chase Acton"]
 title = "My home automation setup with Home Assistant"
 date = "2026-04-30"
-description = "Security, lighting, air quality, 3D printing safety, and lessons learned from a layered Home Assistant setup."
+description = "Security, lighting, air quality, 3D printing safety, and lessons learned from running Home Assistant at home."
 tags = [
     "home-assistant",
     "automation",
@@ -16,23 +16,24 @@ I've been running Home Assistant for a while now. What started as a weekend proj
 
 ---
 
-## The Philosophy: Automation Should Disappear
+## Automation Should Disappear
 
-The best home automation is the kind you stop thinking about. I never wanted a wall of tiles to babysit. I wanted something that runs in the background and keeps the house a little safer and more comfortable without me thinking about it. After a lot of tinkering I landed on:
-- SimpliSafe for security: features battery and cellular backup, and is actively monitored to dispatch the police or fire department if needed
-- UniFi Protect for cameras: I run 15+ 2k and 4k cameras, rich AI detections, local storage and no monthly subscription fees
-- Philips Hue for lighting, motion sensors and smart plugs
+The best home automation is the kind you stop thinking about. I never wanted a wall of tiles to babysit. I wanted something that runs in the background and keeps the house a little safer and more comfortable. After a lot of tinkering I landed on:
+
+- SimpliSafe for security: battery and cellular backup, plus active monitoring that can dispatch police or fire if needed
+- UniFi Protect for cameras: 15+ 2K and 4K cameras, solid AI detections, local storage, no monthly subscription
+- Philips Hue for lighting, motion sensors, and smart plugs
 - Dyson Hot+Cool air purifier for air quality
 
 ---
 
-## Security: A Layered Defense
+## Security
 
 Security is where I spent the most time, and it shows in how many overlapping automations ended up in the config.
 
 ### Automatic Alarm Arming
 
-Forgetting to arm the alarm is a small thing that still gets under your skin. I use several staggered time triggers in the evening, each gated on the panel still being disarmed. The first one that fires does the work; the rest are backups that usually no-op. Each successful arm sends a push to my phone.
+Forgetting to arm the alarm is a small thing that still gets under your skin. I use several staggered time triggers in the evening, each gated on the panel still being disarmed. The first one that fires does the work. The rest are backups that usually do nothing. Each successful arm sends a push notification to my phone.
 
 ```yaml
 # Pattern: repeat trigger: time with different `at` values after dark
@@ -55,7 +56,7 @@ On weekday mornings I run another check before the household is usually gone for
 
 ### The Doorbell Fingerprint Chain Reaction
 
-This is probably my favorite automation in the whole system. My [UniFi doorbell](https://store.ui.com/us/en/category/cameras-doorbells/collections/pro-store-doorbells-chimes/products/uvc-g4-doorbell-pro) can read a registered fingerprint or NFC tag and hit a webhook in Home Assistant. One automation then does the whole routine: phone notification, disarm SimpliSafe, unlock the front door, turn on a nearby inside light. Walking up and having the door ready without digging for keys still feels like magic every time.
+This is probably my favorite automation in the whole system. My [UniFi doorbell](https://store.ui.com/us/en/category/cameras-doorbells/collections/pro-store-doorbells-chimes/products/uvc-g4-doorbell-pro) can read a registered fingerprint or NFC tag and hit a webhook in Home Assistant. One automation then runs the whole routine: phone notification, disarm SimpliSafe, unlock the front door, turn on a nearby inside light. Walking up and having the door ready without digging for keys still feels like magic every time.
 
 ```yaml
 alias: Doorbell fingerprint (example)
@@ -77,7 +78,7 @@ actions:
 
 ### Lock the Front Door. Then Lock It Again.
 
-Smart locks are only as good as their reliability, and I don't trust any single automation with something as important as a locked door. The front door re-locks on a handful of overnight checkpoints, not just once. Overkill? Probably. Does it help me sleep? Yes.
+I don't trust any single automation with something as important as a locked door. The front door re-locks on a handful of overnight checkpoints. It's a little overkill, but it helps me sleep.
 
 ```yaml
 alias: Overnight re-lock (illustrative)
@@ -96,7 +97,7 @@ actions:
 
 ### Unusual Hour Unlock Alerts
 
-If the front door unlocks during the hours I don't expect it to, I get an immediate push with a timestamp. No extra conditions. If it unlocks in that window, I want to know.
+If the front door unlocks during hours I don't expect, I get an immediate push notification with a timestamp. No extra conditions. If it unlocks in that window, I want to know.
 
 ```yaml
 alias: Night unlock alert (illustrative)
@@ -120,7 +121,7 @@ In the real automation I keep the time window in a template so I can tweak it wi
 
 ### SimpliSafe RF Jamming Detection
 
-I added this after reading about burglars using RF jammers against wireless alarms. SimpliSafe exposes its RF jamming state in Home Assistant, so I have an automation that fires the moment it sees a jam. I hope to never see this notification for real.
+I added this after reading about burglars using RF jammers against wireless alarms. SimpliSafe exposes its RF jamming state in Home Assistant, so I have an automation that fires the moment it sees a jam. I hope I never see this notification for real.
 
 ```yaml
 alias: RF jamming alert (illustrative)
@@ -135,17 +136,17 @@ actions:
       message: Check the alarm panel and connectivity.
 ```
 
-Entity id and attribute names differ by integration version; the idea is a binary or attribute flip you can key off of.
+Entity id and attribute names differ by integration version. The idea is a binary or attribute flip you can key off of.
 
 ---
 
-## Lighting: Circadian Rhythm at Scale
+## Lighting
 
 ### The Wind-Down Sequence
 
-In the evening, any bedroom lights that are already on get transitioned to a deep purple at low brightness. Then I use Home Assistant's `transition` for a long fade so they drift off over roughly an hour instead of snapping off.
+In the evening, any bedroom lights that are already on get switched to a deep purple at low brightness, then fade out over roughly an hour. They drift off instead of cutting out all at once.
 
-This one took some reading. The sequence is `light.turn_on` with the color and a short transition so it snaps to purple, then `light.turn_off` with a long `transition`. Home Assistant treats that as a long fade from the current state, which works out like a slow sunset.
+This one took some reading. The sequence is `light.turn_on` with the color and a short transition so it snaps to purple, then `light.turn_off` with a long `transition`. Home Assistant treats that as a long fade from the current state. It ends up feeling like a slow sunset.
 
 ```yaml
 alias: Bedroom wind-down (illustrative)
@@ -173,7 +174,7 @@ actions:
 
 ### Winter Wake-Up Lighting
 
-In the darker months, on the weekdays I need to wake up early, the living room light runs a gradual sunrise over a fixed window before the household is usually up. It starts barely on at a warm color temp and ramps to full over 30 minutes. I still use an alarm sometimes, but the light change alone is a noticeable upgrade and I find myself waking up more natually, usually before my alarm goes off.
+In the darker months, on the weekdays I need to wake up early, the living room light runs a gradual sunrise before the household is usually up. It starts barely on at a warm color temp and ramps to full over 30 minutes. I still use an alarm sometimes, but the light change alone is a noticeable upgrade. I often wake up more naturally, usually before the alarm goes off.
 
 ```yaml
 alias: Seasonal wake lighting (example)
@@ -192,9 +193,10 @@ actions:
       transition: 1800 # half of total ramp; tune to taste
 ```
 
-### UniFi Person Detection → Night Lights
+### UniFi Person Detection to Night Lights
 
-When UniFi Protect detects a person at night, my outdoor lights turn on for a period, then turn off. The automation uses `mode: restart`, so if another person shows up while the timer is running, the timer starts over. This helps scare off anyone who isn't supposed to be there and provides better lighting for my outdoor cameras. I have a similar routine that triggers when SimpliSafe's alarm is triggered. 
+When UniFi Protect detects a person at night, my outdoor lights turn on for a while, then turn off. The automation uses `mode: restart`, so if another person shows up while the timer is running, the timer starts over. That helps scare off anyone who shouldn't be there and gives the outdoor cameras better lighting. I have a similar routine that runs when SimpliSafe's alarm is triggered.
+
 ```yaml
 alias: Night person path lights (illustrative)
 mode: restart
@@ -220,7 +222,7 @@ actions:
 
 ### Daily Light Schedule
 
-One automation handles the weekday rhythm for my home office (morning on, evening off) and a separate late-evening pass for a couple of circuits I do not want on all night. Packing related schedules into one `choose` block is easier to maintain than a pile of separate time triggers.
+One automation handles the weekday rhythm for my home office (morning on, evening off) and a late-evening pass for a couple of circuits I don't want on all night. Packing related schedules into one `choose` block has been easier to maintain than a pile of separate time triggers.
 
 ```yaml
 alias: Weekday lights schedule (illustrative)
@@ -256,17 +258,17 @@ actions:
               entity_id: light.den
 ```
 
-In a real file each `trigger: time` gets its own `id` (shown above) so the `choose` branch can key off `trigger.id` reliably.
+In a real file each `trigger: time` gets its own `id` so the `choose` branch can key off `trigger.id` reliably.
 
 ---
 
-## Air Quality: The Dyson Deep Integration
+## Air Quality
 
-Living in the Bay Area, wildfire season and the smoke it brings is a real concern. My Dyson air purifier exposes [PM2.5 and PM10](https://www.epa.gov/pm-pollution/particulate-matter-pm-basics) sensors in Home Assistant and I actually look at the numbers.
+Living in the Bay Area, wildfire season and the smoke it brings is a real concern. My Dyson air purifier exposes [PM2.5 and PM10](https://www.epa.gov/pm-pollution/particulate-matter-pm-basics) sensors in Home Assistant, and I actually look at the numbers.
 
 ### Automatic AQI Calculation in Jinja2
 
-The [EPA PM2.5 to AQI math](https://document.airnow.gov/technical-assistance-document-for-the-reporting-of-daily-air-quailty.pdf) is annoying on paper, but Jinja2 in Home Assistant can handle it. I wrote a template that walks the official breakpoints from the raw PM2.5 reading, then feed that value into the Dyson-on alert and the morning summary. The pattern is the same for every concentration band: pick the AQI index range that matches the PM2.5 interval, then linearly interpolate between the low and high concentration endpoints for that band (the EPA publishes the exact µg/m³ cutpoints and formulas).
+The [EPA PM2.5 to AQI math](https://document.airnow.gov/technical-assistance-document-for-the-reporting-of-daily-air-quailty.pdf) is annoying on paper, but Jinja2 in Home Assistant can handle it. I wrote a template that walks the official breakpoints from the raw PM2.5 reading, then feed that value into the Dyson-on alert and the morning summary. For each concentration band you pick the matching AQI index range and linearly interpolate between the low and high concentration endpoints. The EPA publishes the exact µg/m³ cutpoints and formulas.
 
 ```jinja2
 {%- set pm25 = states('sensor.bedroom_pm_2_5') | float %}
@@ -286,7 +288,7 @@ The [EPA PM2.5 to AQI math](https://document.airnow.gov/technical-assistance-doc
 
 The last line is what you feed into a `sensor.template` or an automation `variables` block. Fill in the remaining `elif` branches from the published breakpoint table instead of the placeholder `else` above.
 
-If the AQI crosses a threshold I picked and the Dyson is off, the automation turns it on at a moderate level, sends a push with the reading, then eases it down after a delay so it does not sit at full blast all night after a short spike.
+If the AQI crosses a threshold I picked and the Dyson is off, the automation turns it on at a moderate level, sends a push notification with the reading, then eases it down after a delay so it doesn't sit at full blast all night after a short spike.
 
 ```yaml
 alias: AQI-driven bedroom fan (illustrative)
@@ -319,7 +321,7 @@ actions:
 
 ### Air Purifier and Fan Schedule
 
-During daytime hours the air purifier follows a schedule, and the bedroom fan sits at a fixed moderate level in Cool mode. Before bed I have a safety automation that turns the fan off if it is still running, so I do not leave a strong fan on all night by accident.
+During the day the air purifier follows a schedule, and the bedroom fan sits at a fixed moderate level in Cool mode. Before bed I have a safety automation that turns the fan off if it's still running, so I don't leave a strong fan on all night by accident.
 
 ```yaml
 alias: Fan off before bed (illustrative)
@@ -338,15 +340,15 @@ actions:
 
 ---
 
-## 3D Printing: Safety First
+## 3D Printing Safety
 
 I run [OctoPrint](https://octoprint.org), and long prints are a real fire and power concern. Three automations cover it:
 
-**Emergency stop on smoke or CO:** If any of the smoke or CO detectors trip, OctoPrint cancels the current job and I get a notification. The automation watches every detector in parallel so one bad sensor does not block the rest.
+**Emergency stop on smoke or CO:** If any of the smoke or CO detectors trip, OctoPrint cancels the current job and I get a notification. The automation watches every detector in parallel so one bad sensor doesn't block the rest.
 
-**Idle printer alert:** If OctoPrint has been idle for a while but the bed is still over a temperature I consider "too hot to ignore," I get a reminder that the printer is on. That covers the classic "print finished, I walked away" case.
+**Idle printer alert:** If OctoPrint has been idle for a while but the bed is still hotter than I'm comfortable ignoring, I get a reminder that the printer is on. That covers the classic "print finished, I walked away" case.
 
-**Print finished:** When a job completes successfully (the automation checks `octoprint_current_state` so cancellations do not spam me), I get a push with the filename.
+**Print finished:** When a job completes successfully (the automation checks `octoprint_current_state` so cancellations don't spam me), I get a push notification with the filename.
 
 ```yaml
 alias: OctoPrint cancel on alarm (illustrative)
@@ -399,15 +401,15 @@ actions:
       message: "Print finished: {{ state_attr('sensor.octoprint_print_state', 'filename') }}"
 ```
 
-Your OctoPrint integration entity ids will differ; swap in the sensors and `octoprint.*` entity your install exposes.
+Your OctoPrint integration entity ids will differ. Swap in the sensors and `octoprint.*` entity your install exposes.
 
 ---
 
-## Infrastructure Monitoring: The Unglamorous Essentials
+## Infrastructure Monitoring
 
 ### Leak Detection Everywhere
 
-Leak sensors sit in the usual high-risk spots (baths, kitchen, appliances, utility areas). One automation watches all of them in `mode: parallel` and names the sensor in the alert. SimpliSafe actively monitors this and will call me if a water sensor trips, but water damage is expensive; this is cheap insurance. 
+Leak sensors sit in the usual high-risk spots: baths, kitchen, appliances, utility areas. One automation watches all of them in `mode: parallel` and names the sensor in the alert. SimpliSafe actively monitors this too and will call me if a water sensor trips. Water damage is expensive, so this is cheap insurance.
 
 ```yaml
 alias: Leak sensor notify (illustrative)
@@ -428,7 +430,7 @@ actions:
 
 ### Pi-hole Monitoring
 
-[Pi-hole](https://pi-hole.net) runs on a Raspberry Pi in my network rack. If it stops answering DNS, the house feels broken and ad-filled fast. On a fixed interval, if Pi-hole is down, I get a notification with a timestamp so I know to go fix it.
+[Pi-hole](https://pi-hole.net) runs on a Raspberry Pi in my network rack. If it stops answering DNS, the house feels broken and full of ads pretty fast. On a fixed interval, if Pi-hole is down, I get a push notification with a timestamp so I know to go fix it.
 
 ```yaml
 alias: Pi-hole deadman (illustrative)
@@ -446,13 +448,13 @@ actions:
 
 ### Low Battery Notifications
 
-Many of my devices are battery-powered: entry sensors, glassbreak sensors, keypads, etc. Instead of one automation per device, I use this community [blueprint](https://community.home-assistant.io/t/low-battery-level-detection-notification-for-all-battery-sensors/258664) from `sbyx` that rolls every battery sensor below a threshold into a single message.
+A lot of my devices are battery-powered: entry sensors, glassbreak sensors, keypads, and so on. Instead of one automation per device, I use this community [blueprint](https://community.home-assistant.io/t/low-battery-level-detection-notification-for-all-battery-sensors/258664) from `sbyx` that rolls every battery sensor below a threshold into a single message.
 
 ### Morning Summary
 
-On a different schedule for weekdays versus weekends, I get a push with indoor temp and humidity, the PM2.5 AQI with a color bucket, OpenWeatherMap weather for outside temp and rain when it matters.
+On a different schedule for weekdays versus weekends, I get a push notification with indoor temp and humidity, the PM2.5 AQI with a color bucket, and OpenWeatherMap weather for outside temp and rain when it matters.
 
-The automation is one `notify` with a **templated `message`** (and two `trigger: time` entries with different `id` values so a template condition can split weekday vs weekend). The body is mostly `states(...)` and `state_attr('weather.home', ...)` calls; the AQI line reuses the same template sensor the Dyson automation uses.
+The automation is one `notify` with a templated `message`, plus two `trigger: time` entries with different `id` values so a template condition can split weekday vs weekend. The body is mostly `states(...)` and `state_attr('weather.home', ...)` calls. The AQI line reuses the same template sensor the Dyson automation uses.
 
 ```yaml
 alias: Morning summary push (illustrative)
@@ -493,20 +495,20 @@ Swap entity ids for your indoor sensors, template sensor name for AQI, and `weat
 
 ## Lessons Learned
 
-If I started again I would still do most of this, but a few choices saved headaches:
+If I started again I would still do most of this, but a few choices saved headaches.
 
-**Use `mode: restart` for sensor-driven lights.** If a motion event should extend a timer, you want the timer to reset, not stack duplicate runs.
+Use `mode: restart` for sensor-driven lights. If a motion event should extend a timer, you want the timer to reset rather than stacking duplicate runs.
 
-**Gate your arm commands.** Arming when already armed throws errors and noise. Check state first.
+Gate your arm commands. Arming when already armed throws errors and noise. Check state first.
 
-**Prefer one automation with `choose` over three copies** when the schedules are related. Easier to read later.
+Prefer one automation with `choose` over three copies when the schedules are related. Easier to read later.
 
-**Webhooks fix weird gaps.** UniFi fingerprint is not a first-class Home Assistant integration for me, but anything that can POST can hit a webhook and become a trigger.
+Webhooks fill weird gaps. UniFi fingerprint wasn't a first-class Home Assistant integration for me, but anything that can POST can hit a webhook and become a trigger.
 
-**Spam yourself while debugging, then strip notifications.** Temporary pushes on every new automation made tuning faster, then I peeled them back once things were stable.
+Spam yourself while debugging, then strip notifications. Temporary pushes on every new automation made tuning faster. I peeled them back once things were stable.
 
 ---
 
-The config is messy in places, but it does what I care about: it stays quiet, handles a few edge cases, and mostly stays out of the way. When I stop noticing an automation, that usually means it is doing its job.
+The config is messy in places, but it does what I care about. It stays quiet, handles a few edge cases, and mostly stays out of the way. When I stop noticing an automation, that usually means it's doing its job.
 
-If you are new to Home Assistant, pick one annoyance (for me it was "did I lock the door?") and solve that first. Home Assistant [blueprints](https://www.home-assistant.io/docs/automation/using_blueprints/) are a fast way to borrow patterns that already work.
+If you're new to Home Assistant, pick one annoyance (for me it was "did I lock the door?") and solve that first. Home Assistant [blueprints](https://www.home-assistant.io/docs/automation/using-blueprints/) are a fast way to borrow patterns that already work.
