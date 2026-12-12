@@ -13,11 +13,9 @@ slug = "home-assistant-automations-part-2"
 
 The [first Home Assistant post](/blog/home-assistant-automations/) covered the core of the setup: SimpliSafe, Protect, lighting wind-down, Dyson AQI, leaks, and OctoPrint safety. The config has grown since then. This round is the stuff that felt worth writing up because it fixed a real annoyance, did something I didn't expect to care about, or was just fun to run.
 
-Same rule as before. The best automation is the kind you stop noticing.
+Same rule as before: the best automation is the kind you stop noticing.
 
----
-
-## Weather-Driven Bedroom Blinds
+## Weather-driven bedroom blinds
 
 Bedroom blinds go through a [Motionblinds Matter Bridge CM-55](https://www.motionblinds.com/). Home Assistant treats them like normal covers. What I actually care about is using the daily forecast to decide whether the blinds should block the sun.
 
@@ -53,9 +51,7 @@ actions:
 
 72°F is just what works for this house and the west-facing glass. The pattern is simple: pull the daily forecast, stash the high in a variable, then branch. The 5 PM reopen is intentionally dumb so I don't have to carry state from the morning run.
 
----
-
-## Arrive Home Without Thinking About It
+## Arrive home without thinking about it
 
 Unlocking the front door is still the signal I trust most for "someone just got home." What happens next depends on the sun.
 
@@ -104,11 +100,9 @@ actions:
       # same pattern for the relay
 ```
 
-The overnight unlock alert from the first post still fires in the late window. Same lock sensor, different job depending on the hour.
+The overnight unlock alert from the first post still fires in the late window, so the same lock sensor does a different job depending on the hour.
 
----
-
-## Gate, Mailbox, and a Little Night Light
+## Gate, mailbox, and a little night light
 
 Two outdoor sensors pull more weight than they look like they should.
 
@@ -145,11 +139,9 @@ actions:
           entity_id: light.string_lights
 ```
 
-Cheap sensors. Still one of the more satisfying "the house noticed" moments.
+They're cheap sensors, and still one of the more satisfying "the house noticed" moments.
 
----
-
-## Interactive Arm Prompts
+## Interactive arm prompts
 
 The staggered evening arm times from the first post are still there. What's new is the prompt path. At 10 PM, if SimpliSafe is still disarmed, I get a time-sensitive iOS notification with an **Arm Home** button. Weekday mornings get a similar **Arm Away** prompt if we left without arming.
 
@@ -193,9 +185,7 @@ actions:
 
 I still auto-arm later at night. Earlier in the evening I'd rather get asked, because someone might still be up. That cut down on false arms a lot.
 
----
-
-## Alarm Triggered: Lights On Everywhere
+## Alarm triggered: lights on everywhere
 
 If SimpliSafe goes to `triggered`, every light jumps to 100%, a couple of entry and kitchen relays flip on, and the family gets a push notification. I mentioned a similar idea next to person detection in the first post. This is the dedicated version.
 
@@ -224,9 +214,7 @@ actions:
 
 I want the house bright if something is actually wrong. Better for the cameras, and better for anyone who should be there.
 
----
-
-## Furnace Off When Someone Leaves
+## Furnace off when someone leaves
 
 Presence tracking is still imperfect, but "person went from `home` to `not_home`" is good enough here. When either of us leaves, if the Ecobee isn't already off, Home Assistant turns HVAC off and sends the family a push notification saying who triggered it.
 
@@ -259,13 +247,11 @@ actions:
 
 This only covers leaving. Coming home still means turning the furnace back on yourself for now. I might automate that later.
 
----
-
-## Squawk 7700 (and 7500): Aircraft Emergencies
+## Squawk 7700 (and 7500): aircraft emergencies
 
 This one has nothing to do with running the house. I just live near busy airspace and like knowing what's overhead when something unusual shows up.
 
-A REST/template sensor watches [adsb.lol](https://adsb.lol) for aircraft squawking **7700** (general emergency) or **7500** (hijack). When the count changes, the automation:
+A REST/template sensor watches [adsb.lol](https://adsb.lol) for aircraft squawking 7700 (general emergency) or 7500 (hijack). When the count changes, the automation:
 
 1. Filters to aircraft with positions roughly over the US and Canada
 2. Skips hexes it has already notified on (stored in an `input_text`)
@@ -293,21 +279,19 @@ actions:
 
 A separate automation clears the seen list every few hours so a long-lived emergency can alert again if it shows back up. 7500 uses the same basic flow with a louder title and no dedupe list. Those are rare enough that I want every hit.
 
-It's a weird hobby automation. I'm still weirdly proud of it.
+It's a hobby automation, and I'm still a little proud of it.
 
----
-
-## The Odd Ones
+## The odd ones
 
 Not everything in the config is safety or comfort. A few exist because it's more fun when the phone pings for the right nonsense.
 
-**Zach Bryan store restocks.** Binary sensors watch a couple of merch URLs. When one flips from out of stock to in stock, the family gets a time-sensitive push notification with a Safari action. Those drops disappear fast if you're still refreshing the page by hand.
+For Zach Bryan store restocks, binary sensors watch a couple of merch URLs. When one flips from out of stock to in stock, the family gets a time-sensitive push notification with a Safari action. Those drops disappear fast if you're still refreshing the page by hand.
 
-**Ryan Hall Y'all goes live.** When the YouTube live sensor flips on, the family gets a push notification with a link to the stream. Weather YouTube as a normal notification channel.
+When Ryan Hall Y'all goes live, the YouTube live sensor flips on and the family gets a push notification with a link to the stream. Weather YouTube as a normal notification channel.
 
-**Leo used the litter box.** When the visit counter goes up, we get a notify with today's visit number and current weight. Mostly for the bit. Occasionally useful if the pattern changes.
+Leo used the litter box: when the visit counter goes up, we get a notify with today's visit number and current weight. Mostly for the bit. Occasionally useful if the pattern changes.
 
-**Safe climate.** Humidity outside 30-55% for half an hour, or temperature over 90°F for half an hour, sends a phone alert. The safe gets unhappy in swamp air.
+Safe climate: humidity outside 30-55% for half an hour, or temperature over 90°F for half an hour, sends a phone alert. The safe gets unhappy in swamp air.
 
 ```yaml
 alias: Safe humidity high (illustrative)
@@ -323,20 +307,16 @@ actions:
       message: "{{ trigger.to_state.state }}%"
 ```
 
----
-
-## What Stuck From This Round
+## What stuck from this round
 
 Interactive notification actions fixed the "still up at 10 PM" arm problem better than another blind schedule ever would.
 
 For the blinds, today's forecast high matters more than a fixed seasonal calendar.
 
-Night arrival lighting only undoes what it turned on. Small detail. Fewer arguments.
+Night arrival lighting only undoes what it turned on. Small detail, fewer arguments.
 
 The 45-second recheck on squawk alerts is what keeps that hobby from turning into notification spam.
 
 Stock alerts and litter-box telemetry aren't why I installed Home Assistant. They're part of why the setup still feels like mine though.
-
----
 
 For the core security, lighting, AQI, and printer stack, start with [My home automation setup with Home Assistant](/blog/home-assistant-automations/). For the rack that hosts the Pi running all of this, see [My home networking rack](/blog/home-networking-setup/).
